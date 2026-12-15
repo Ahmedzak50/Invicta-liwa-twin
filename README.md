@@ -2,7 +2,7 @@
 
 A live virtual copy of one date farm plot in Liwa. It warns the farmer when salt is building up and says how much to water.
 
-**Live demo:** https://ahmedzak50.github.io/invicta-liwa-twin-env/
+**Live demo:** [https://ahmedzak50.github.io/invicta-liwa-twin-env/](https://ahmedzak50.github.io/Invicta-liwa-twin/)
 
 ## What it does
 Enter a soil moisture and salinity (ECe) reading, from a low-cost sensor or a handheld meter. The twin then shows:

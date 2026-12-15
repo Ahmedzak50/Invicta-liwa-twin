@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invicta | Liwa Date Palm Digital Twin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efe6d0;--paper:#fffdf6;--ink:#1d2a24;--mute:#5f6a5c;--line:#e0d5b8;--palm:#1f6b48;--water:#1f8aa5;--ok:#2f8f55;--watch:#9aa332;--rising:#d9822b;--critical:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:1000px;margin:auto;padding:0 14px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 0 10px}
+h1{margin:0;font-size:26px;font-weight:800;color:var(--palm)}
+header p{margin:0;color:var(--mute);font-size:14px}
+.lang{display:flex;border:2px solid var(--palm);border-radius:99px;overflow:hidden;flex:none}
+.lang button{border:0;background:none;padding:6px 14px;font:600 14px Cairo,sans-serif;color:var(--palm);cursor:pointer}
+.lang button.on{background:var(--palm);color:#fff}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--mute)}
+.stack{display:grid;gap:14px;padding-bottom:30px}
+/* scene */
+#scene{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#fbe9c0}
+#scene svg{display:block;width:100%;height:auto}
+.ok{--leaf:#2f8f55}.watch{--leaf:#8ea533}.rising{--leaf:#c9a227}.critical{--leaf:#a8663a}
+.frond{fill:var(--leaf);transition:fill 1s}
+.sway{animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.crust{fill:#fffdf4;transition:opacity .6s}
+.drop{fill:var(--water);opacity:0}
+.watering .drop{animation:fall 1.2s ease-in 2}
+@keyframes fall{0%{transform:translateY(0);opacity:.95}100%{transform:translateY(120px);opacity:0}}
+.chip{position:absolute;top:12px;inset-inline-start:12px;color:#fff;padding:3px 14px;border-radius:99px;font-weight:600;font-size:14px;background:var(--leaf)}
+.sunglow{transition:fill 1s}
+@media (prefers-reduced-motion:reduce){.sway,.watering .drop{animation:none}}
+/* live */
+.live{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.val{float:inline-end;color:var(--ink);font-weight:800;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--palm);margin:4px 0}
+input[type=number],input[type=text],input[type=date]{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:15px Cairo,sans-serif;background:#fff}
+button.b{padding:8px 14px;border:0;border-radius:10px;background:var(--palm);color:#fff;font:600 14px Cairo,sans-serif;cursor:pointer}
+button.s{background:#ebe2c7;color:var(--ink)}
+button.x{background:none;color:var(--critical);padding:2px 6px}
+button:focus-visible,input:focus-visible,.lang button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.g2{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+#alert{border-radius:14px;padding:14px 16px;color:#fff;background:var(--leaf);transition:background .6s}
+#alert .main{font-size:21px;font-weight:600;line-height:1.7}
+#alert .main p{margin:2px 0}#alert .other{font-size:13px;opacity:.9;margin-top:6px}
+#msg{font-size:13px;color:var(--palm);min-height:20px;margin-top:6px}
+.outs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.big{font-size:24px;font-weight:800;margin:0}.sub{font-size:13px;color:var(--mute)}
+.meter{position:relative;height:10px;border-radius:6px;margin:12px 0 4px;background:#e6dcc0}
+.mfill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--water);transition:width .5s}
+.saltbar{background:linear-gradient(90deg,#2f8f55 0 40%,#d9b02b 40% 50%,#c0392b 50%)}
+.mk{position:absolute;top:-4px;width:5px;height:18px;border-radius:3px;background:var(--ink);transition:left .5s}
+.tick{position:absolute;top:-2px;width:2px;height:14px;background:var(--critical)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:start}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+details summary{cursor:pointer;font-weight:600;color:var(--mute)}
+svg.chart{width:100%;height:auto}
+footer{font-size:12px;color:var(--mute);padding:0 0 28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+  <div class="lang" role="group" aria-label="Language"><button id="lEn">English</button><button id="lAr">عربي</button></div>
+</header>
+
+<div class="stack">
+  <div id="scene" class="ok">
+    <svg id="sv" viewBox="0 0 800 270" role="img" aria-label="Date palm plot"></svg>
+    <span class="chip" id="chip"></span>
+  </div>
+
+  <div class="live">
+    <section class="card">
+      <h2 data-i="probe"></h2>
+      <label><span data-i="moist"></span><span class="val" id="vT"></span></label>
+      <input type="range" id="sT" min="3" max="15" step="0.1" value="9.5">
+      <label><span data-i="ece"></span><span class="val" id="vE"></span></label>
+      <input type="range" id="sE" min="0" max="9" step="0.05" value="3.1">
+      <label><span data-i="ecw"></span><span class="val" id="vW"></span></label>
+      <input type="range" id="sW" min="0.5" max="10" step="0.1" value="3">
+      <div class="g2">
+        <div><label data-i="date"></label><input type="date" id="rDate"></div>
+        <div><label data-i="note"></label><input type="text" id="rNote" data-ph="notePh"></div>
+      </div>
+      <div class="row"><button class="b" id="addBtn" data-i="save"></button><button class="b s" id="demoBtn" data-i="demo"></button></div>
+    </section>
+    <section class="card">
+      <h2 data-i="alertT"></h2>
+      <div id="alert" class="ok" aria-live="polite"><div class="main" id="aMain"></div><div class="other" id="aOther"></div></div>
+      <div class="row"><button class="b" id="waterBtn"></button></div>
+      <div id="msg" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="outs">
+    <div class="card"><h2>💧 <span data-i="c1"></span></h2><p class="big" id="o1"></p><p class="sub" id="o1s"></p></div>
+    <div class="card"><h2>🌴 <span data-i="c2"></span></h2><p class="big" id="o2"></p>
+      <div class="meter" dir="ltr"><div class="mfill" id="mF"></div><div class="tick" id="mT"></div></div><p class="sub" id="o2s"></p></div>
+    <div class="card"><h2>🧂 <span data-i="c3"></span></h2><p class="big" id="o3"></p>
+      <div class="meter saltbar" dir="ltr"><div class="mk" id="sM"></div></div><p class="sub" id="o3s"></p></div>
+    <div class="card"><h2>⏱️ <span data-i="c4"></span></h2><p class="big" id="o4"></p><p class="sub" id="o4s"></p><table id="freq"></table></div>
+    <div class="card"><h2>🚿 <span data-i="c5"></span></h2><p class="big" id="o5"></p><p class="sub" id="o5s"></p></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i="wi"></h2>
+    <label><span id="fLab"></span></label>
+    <input type="range" id="sF" min="50" max="120" step="5" value="80">
+    <div class="leg"><span><span class="dot" style="background:#1f5f8b"></span><span data-i="usualL"></span>: <b id="w1"></b></span><span><span class="dot" style="background:#d9822b"></span><span data-i="choiceL"></span>: <b id="w2"></b></span></div>
+    <div dir="ltr" id="chart"></div>
+    <p class="sub" id="wnote"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i="log"></h2>
+    <table id="readingsTable"></table>
+    <div class="row"><button class="b s" id="csvBtn" data-i="csv"></button><button class="b s" id="clearBtn" data-i="clear"></button></div>
+    <p class="sub" data-i="ecNote"></p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary data-i="set"></summary>
+      <div class="g2" style="margin-top:8px">
+        <div><label data-i="usual"></label><input id="usual" type="number" step="0.1" data-ph="auto"></div>
+        <div><label data-i="area"></label><input id="area" type="number" step="1" value="64"></div>
+        <div><label data-i="kc"></label><input id="kc" type="number" step="0.01" value="0.95"></div>
+        <div><label data-i="et0o"></label><input id="et0o" type="number" step="0.1" data-ph="fromW"></div>
+      </div>
+      <p class="sub"><span data-i="weather"></span> <span id="wsrc"></span> <button class="b s" id="wBtn" data-i="refresh" style="padding:2px 10px"></button></p>
+    </details>
+  </section>
+  <footer data-i="foot"></footer>
+</div>
+</div>
+
+<script src="model.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i);};
+var S={
+en:{title:'Liwa Date Palm Digital Twin',sub:'Team Invicta · Tatweer Hackathon · Environment track',
+probe:'Soil probe (slide to match your real reading)',moist:'Soil moisture (%)',ece:'Soil salt, ECe (dS/m)',ecw:'Irrigation water salt, ECw (dS/m)',
+date:'Date',note:'Source / note',notePh:'sensor / handheld',save:'Save reading',demo:'Load demo readings',alertT:'Message for the farmer',
+water:'Water the plot now',c1:'How much water the crop needs',c2:'Is soil moisture enough?',c3:'Is soil salt rising?',c4:'Irrigation frequency vs water salt',c5:'Is extra leaching needed?',
+wi:'What if I change the irrigation?',usualL:'As usual',choiceL:'Your choice',log:'Saved readings',csv:'Download CSV',clear:'Clear log',
+ecNote:'Salt must be ECe (saturation extract, dS/m). Convert other meter types first (see README).',set:'Plot and water settings',
+usual:'Usual irrigation (mm/day), blank = crop need',area:'Area per tree (m²)',kc:'Crop coefficient Kc',et0o:'ET0 override (mm/day)',auto:'auto',fromW:'from weather',
+weather:'Weather:',refresh:'Refresh',wLoad:'loading…',wLive:'live forecast for Liwa (Open-Meteo), 14 days',wTyp:'typical monthly ET0 (loading live forecast…)',wFall:'typical monthly ET0 (offline fallback)',
+foot:'Model: daily root-zone water and salt balance, FAO-56 crop water, FAO-29 date palm salt tolerance (ECe limit 4.0 dS/m). Decision support only; verify with local agronomists.',
+lvok:'Salt stable',lvwatch:'Keep watching',lvrising:'Salt rising',lvcritical:'Salt too high',
+fL:'Irrigation: {0}% of usual',chartT:'Predicted soil salt ECe (dS/m), next 14 days',limit:'palm limit {0}',
+o1:'{0} mm/day',o1s:'= {0} L per tree per day (ET0 {1} mm/day × Kc {2}). 14-day average: {3} mm/day.',
+yes2:'Yes, enough',no2:'No, too dry',o2s:'Now {0}% (available water {1}%). Irrigate below {2}%.',refill:' Refill: about {0} mm = {1} L per tree.',
+yes3:'Yes, rising',no3:'No, stable',o3s:'ECe now {0} dS/m. {1} In 14 days with usual irrigation: {2} (limit {3}).',
+tr0:'Save 2+ readings on different dates for the measured trend.',tr1:'Measured: {0} dS/m per day.',
+o4:'Every {0} day(s)',o4s:'About {0} mm ({1} L per tree) each time, including {2}% leaching. Saltier water means shorter intervals.',
+th:['Water ECw','Every','Leaching','mm'],thL:['Date','Moisture %','ECe','Note',''],
+yes5:'Yes, flush',no5:'Not now',o5a:'One flushing irrigation of about {0} mm ({1} L per tree) should bring ECe to about {2} dS/m.',
+o5b:'Water at {0} dS/m is too salty to flush with. Use a less salty source.',o5c:'Salt is far from the limit. Add about {0}% extra water in each irrigation to prevent build-up.',
+wS:'Day 14: {0} dS/m (lowest moisture {1}%, yield loss if reached {2}%)',dry:'Soil falls below the irrigation trigger, so the palms would be stressed.',wet:'Soil stays above the irrigation trigger.',
+done:'Watered {0} mm ({1} L per tree). Moisture and salt updated.',bad:'Enter moisture (%) and ECe (dS/m).',saved:'Reading saved.',rem:'remove'},
+ar:{title:'التوأم الرقمي لنخيل ليوا',sub:'فريق إنفيكتا · هاكاثون تطوير · مسار البيئة',
+probe:'حساس التربة (حرّك الشريط ليطابق قراءتك الحقيقية)',moist:'رطوبة التربة (%)',ece:'ملوحة التربة ECe (ديسيسيمنز/م)',ecw:'ملوحة ماء الري ECw (ديسيسيمنز/م)',
+date:'التاريخ',note:'المصدر / ملاحظة',notePh:'حساس / جهاز يدوي',save:'احفظ القراءة',demo:'تحميل قراءات تجريبية',alertT:'رسالة للمزارع',
+water:'اسقِ المزرعة الآن',c1:'كم يحتاج المحصول من الماء',c2:'هل رطوبة التربة كافية؟',c3:'هل الملوحة في ارتفاع؟',c4:'عدد مرات الري حسب ملوحة الماء',c5:'هل نحتاج غسيلًا إضافيًا؟',
+wi:'ماذا لو غيّرت كمية الري؟',usualL:'كالمعتاد',choiceL:'اختيارك',log:'القراءات المحفوظة',csv:'تنزيل CSV',clear:'مسح السجل',
+ecNote:'يجب إدخال الملوحة بوحدة ECe (مستخلص العجينة المشبعة). حوّل قراءات الأجهزة الأخرى أولًا (انظر README).',set:'إعدادات المزرعة والماء',
+usual:'الري المعتاد (ملم/يوم)، فارغ = حاجة المحصول',area:'مساحة النخلة (م²)',kc:'معامل المحصول Kc',et0o:'تعديل ET0 (ملم/يوم)',auto:'تلقائي',fromW:'من الطقس',
+weather:'الطقس:',refresh:'تحديث',wLoad:'جارٍ التحميل…',wLive:'توقعات مباشرة لليوا (Open-Meteo) لمدة 14 يومًا',wTyp:'متوسط شهري نموذجي لـ ET0 (جارٍ تحميل التوقعات…)',wFall:'متوسط شهري نموذجي لـ ET0 (بدون اتصال)',
+foot:'النموذج: ميزان يومي للماء والملح في منطقة الجذور، احتياج المحصول FAO-56، تحمّل النخيل للملوحة FAO-29 (الحد 4.0 ديسيسيمنز/م). للمساعدة في القرار فقط؛ راجع مهندسًا زراعيًا محليًا.',
+lvok:'الملوحة مستقرة',lvwatch:'تابع القراءات',lvrising:'الملوحة في ارتفاع',lvcritical:'الملوحة مرتفعة جدًا',
+fL:'الري: {0}% من المعتاد',chartT:'الملوحة المتوقعة ECe (ديسيسيمنز/م) خلال 14 يومًا',limit:'حد النخيل {0}',
+o1:'{0} ملم/يوم',o1s:'= {0} لتر لكل نخلة يوميًا (ET0 {1} ملم/يوم × Kc {2}). متوسط 14 يومًا: {3} ملم/يوم.',
+yes2:'نعم، كافية',no2:'لا، التربة جافة',o2s:'الآن {0}% (الماء المتاح {1}%). اسقِ عند أقل من {2}%.',refill:' التعويض: حوالي {0} ملم = {1} لتر لكل نخلة.',
+yes3:'نعم، في ارتفاع',no3:'لا، مستقرة',o3s:'ECe الآن {0} ديسيسيمنز/م. {1} بعد 14 يومًا بالري المعتاد: {2} (الحد {3}).',
+tr0:'احفظ قراءتين أو أكثر بتواريخ مختلفة لعرض الاتجاه المقيس.',tr1:'المقيس: {0} ديسيسيمنز/م يوميًا.',
+o4:'كل {0} يوم',o4s:'حوالي {0} ملم ({1} لتر لكل نخلة) في كل مرة، شاملة {2}% غسيل. كلما زادت ملوحة الماء قصرت الفترة.',
+th:['ملوحة الماء','كل','غسيل','ملم'],thL:['التاريخ','الرطوبة %','ECe','ملاحظة',''],
+yes5:'نعم، اغسل التربة',no5:'ليس الآن',o5a:'ريّة غسيل واحدة بحوالي {0} ملم ({1} لتر لكل نخلة) تخفض الملوحة إلى حوالي {2} ديسيسيمنز/م.',
+o5b:'ماء الري ({0} ديسيسيمنز/م) شديد الملوحة للغسيل. استخدم مصدرًا أقل ملوحة.',o5c:'الملوحة بعيدة عن الحد. أضف حوالي {0}% ماءً زائدًا في كل ريّة لمنع التراكم.',
+wS:'اليوم 14: {0} ديسيسيمنز/م (أدنى رطوبة {1}%، خسارة الإنتاج إن وُصل للحد {2}%)',dry:'تنخفض الرطوبة عن حد الري، فتتعرض النخيل للإجهاد.',wet:'تبقى الرطوبة فوق حد الري.',
+done:'تم سقي {0} ملم ({1} لتر لكل نخلة). تم تحديث الرطوبة والملوحة.',bad:'أدخل الرطوبة (%) و ECe (ديسيسيمنز/م).',saved:'تم حفظ القراءة.',rem:'حذف'}};
+var KEY='invicta_readings_v1',LK='invicta_lang';
+var lang='en';
+try{lang=localStorage.getItem(LK)||((navigator.language||'').slice(0,2)==='ar'?'ar':'en');}catch(e){}
+function t(k){var s=S[lang][k];for(var i=1;i<arguments.length;i++)s=s.replace('{'+(i-1)+'}',arguments[i]);return s;}
+function f(x,d){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);}
+function num(id,d){var v=parseFloat($(id).value);return isFinite(v)?v:d;}
+function today(){return new Date().toISOString().slice(0,10);}
+var readings=[];try{readings=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(readings));}catch(e){}}
+var weather={days:null,src:'wLoad'},lastA=null;
+
+/* ---------- scene ---------- */
+function palm(x,y,s,delay){
+  var an=[-200,-170,-140,-110,-90,-70,-40,-10,20],fr='';
+  an.forEach(function(a){fr+='<path class="frond" transform="rotate('+a+')" d="M0 0C18-26 62-30 98 5C64-12 22-8 0 0Z"/>';});
+  return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-7 0Q-12-75-3-150L4-150Q3-75 8 0Z" fill="#7a5a3a"/>'+
+    '<g transform="translate(0 -150)"><g class="sway" style="animation-delay:'+delay+'s">'+fr+'<circle r="6" cx="-6" cy="6" fill="#5a3b1f"/><circle r="6" cx="7" cy="7" fill="#5a3b1f"/></g></g></g>';
+}
+function buildScene(){
+  var s='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0e6"/><stop offset="1" stop-color="#fbe9c0"/></linearGradient></defs>'+
+    '<rect width="800" height="270" fill="url(#sky)"/><circle class="sunglow" id="sun" cx="660" cy="62" r="34" fill="#ffd25a"/>'+
+    '<path d="M0 205Q180 170 360 200T800 190V270H0Z" fill="#e8c98b"/><path d="M0 225Q220 205 420 230T800 220V270H0Z" fill="#dcb673"/>';
+  for(var i=0;i<46;i++){var cx=(i*173)%780+10,cy=222+(i*37)%38;s+='<ellipse class="crust" cx="'+cx+'" cy="'+cy+'" rx="'+(3+i%4)+'" ry="1.8"/>';}
+  s+=palm(170,236,1,0)+palm(400,244,1.2,1.3)+palm(640,236,.9,.6);
+  for(var d=0;d<24;d++)s+='<circle class="drop" cx="'+(60+d*31)+'" cy="'+(70+(d%4)*22)+'" r="3.5" style="animation-delay:'+((d%6)*.12)+'s"/>';
+  $('sv').innerHTML=s;
+}
+function scene(level,ece,thr){
+  $('scene').className=level;
+  var n=Math.round(46*Math.min(1,ece/(thr*1.3))),c=document.querySelectorAll('.crust');
+  c.forEach(function(e,i){e.style.opacity=i<n?1:0;});
+  $('sun').setAttribute('fill',level==='critical'?'#ff8a3d':'#ffd25a');
+}
+function splash(){var sv=$('sv');sv.classList.remove('watering');void sv.getBoundingClientRect();sv.classList.add('watering');setTimeout(function(){sv.classList.remove('watering');},2600);}
+
+/* ---------- weather ---------- */
+function typical(){var m=new Date().getMonth(),o=[];for(var i=0;i<14;i++)o.push({et0:Twin.TYPICAL_ET0[m],rain:0});return o;}
+function fetchWeather(){
+  weather.src='wLoad';text();
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=23.13&longitude=53.77&daily=et0_fao_evapotranspiration,precipitation_sum&timezone=Asia%2FDubai&forecast_days=14')
+  .then(function(r){if(!r.ok)throw 0;return r.json();})
+  .then(function(j){var d=j.daily,days=[];for(var i=0;i<d.time.length;i++){var e=d.et0_fao_evapotranspiration[i];if(e==null)throw 0;days.push({et0:e,rain:d.precipitation_sum[i]||0});}
+    weather={days:days,src:'wLive'};render();})
+  .catch(function(){weather={days:typical(),src:'wFall'};render();});
+}
+
+/* ---------- chart ---------- */
+function chart(b,c2,thr){
+  var W=640,H=230,pl=40,pr=10,pt=22,pb=26,n=b.ece.length,all=b.ece.concat(c2.ece,[thr]);
+  var y0=Math.max(0,Math.floor(Math.min.apply(null,all)-.3)),y1=Math.ceil(Math.max.apply(null,all)+.3);
+  function x(i){return pl+(W-pl-pr)*i/(n-1);}function y(v){return pt+(H-pt-pb)*(1-(v-y0)/(y1-y0));}
+  function p(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);}).join(' ');}
+  var s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('chartT')+'">';
+  for(var g=y0;g<=y1;g++)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="#e0d5b8"/><text x="'+(pl-6)+'" y="'+(y(g)+4)+'" font-size="11" text-anchor="end" fill="#5f6a5c">'+g+'</text>';
+  for(var i=0;i<n;i+=2)s+='<text x="'+x(i)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="#5f6a5c">'+i+'</text>';
+  s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(thr)+'" y2="'+y(thr)+'" stroke="#c0392b" stroke-dasharray="5 4"/><text x="'+(W-pr)+'" y="'+(y(thr)-4)+'" font-size="11" text-anchor="end" fill="#c0392b">'+t('limit',thr)+'</text>';
+  s+='<path d="'+p(b.ece)+'" fill="none" stroke="#1f5f8b" stroke-width="3"/><path d="'+p(c2.ece)+'" fill="none" stroke="#d9822b" stroke-width="3"/>';
+  s+='<text x="'+pl+'" y="12" font-size="12" fill="#5f6a5c">'+t('chartT')+'</text></svg>';
+  $('chart').innerHTML=s;
+}
+
+/* ---------- text + render ---------- */
+function text(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i]').forEach(function(e){e.textContent=t(e.getAttribute('data-i'));});
+  document.querySelectorAll('[data-ph]').forEach(function(e){e.placeholder=t(e.getAttribute('data-ph'));});
+  $('lEn').className=lang==='en'?'on':'';$('lAr').className=lang==='ar'?'on':'';
+  $('waterBtn').textContent='💧 '+t('water');
+  $('wsrc').textContent=t(weather.src);
+}
+function renderLog(){
+  var tb=$('readingsTable');tb.innerHTML='';if(!readings.length)return;
+  var h=document.createElement('tr');S[lang].thL.forEach(function(x){var th=document.createElement('th');th.textContent=x;h.appendChild(th);});tb.appendChild(h);
+  readings.forEach(function(r,i){var tr=document.createElement('tr');
+    [r.date,f(r.theta*100,1),f(r.ece,2),r.note||''].forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td);});
+    var td=document.createElement('td'),b=document.createElement('button');b.className='x';b.textContent=t('rem');b.onclick=function(){readings.splice(i,1);save();render();};
+    td.appendChild(b);tr.appendChild(td);tb.appendChild(tr);});
+}
+function render(){
+  text();renderLog();
+  var th=num('sT',9.5)/100,ec=num('sE',3),ecw=num('sW',3),fac=num('sF',80)/100;
+  $('vT').textContent=f(th*100,1)+' %';$('vE').textContent=f(ec,2);$('vW').textContent=f(ecw,1);
+  $('fLab').textContent=t('fL',f(fac*100,0));
+  if(!weather.days)return;
+  var days=weather.days.slice(),o=num('et0o',0);if(o>0)days=days.map(function(d){return {et0:o,rain:d.rain};});
+  var usual=num('usual',0),cfg={kc:num('kc',.95),areaPerTreeM2:num('area',64)};
+  var a=Twin.analyse({theta:th,ece:ec,ecw:ecw,days:days,usualMm:usual,readings:readings,cfg:cfg});lastA=a;
+  var c=a.cfg,ar=c.areaPerTreeM2,m=a.moisture;
+  // scene + alert
+  scene(a.level,ec,c.ecThreshold);$('chip').textContent=t('lv'+a.level);
+  $('alert').className=a.level;
+  var main=$('aMain');main.innerHTML='';a.alert[lang].forEach(function(l){var p=document.createElement('p');p.textContent=l;main.appendChild(p);});
+  $('aOther').textContent=a.alert[lang==='ar'?'en':'ar'].join(' ');
+  $('aOther').setAttribute('lang',lang==='ar'?'en':'ar');$('aOther').dir=lang==='ar'?'ltr':'rtl';
+  // 1
+  $('o1').textContent=t('o1',f(a.etcToday,1));
+  $('o1s').textContent=t('o1s',f(a.etcToday*ar,0),f(days[0].et0,1),c.kc,f(a.etcAvg,1));
+  // 2
+  $('o2').textContent=m.sufficient?t('yes2'):t('no2');
+  $('o2s').textContent=t('o2s',f(th*100,1),f(m.availablePct,0),f(m.thetaTrigger*100,1))+(m.sufficient?'':t('refill',f(m.depletionMm,0),f(m.depletionMm*ar,0)));
+  $('mF').style.width=Math.min(100,th/.15*100)+'%';$('mF').style.background=m.sufficient?'#1f8aa5':'#c0392b';$('mT').style.left=(m.thetaTrigger/.15*100)+'%';
+  // 3
+  var rise=a.level!=='ok';
+  $('o3').textContent=rise?t('yes3'):t('no3');
+  $('o3s').textContent=t('o3s',f(ec,2),a.trend===null?t('tr0'):t('tr1',(a.trend>=0?'+':'')+f(a.trend,3)),f(a.base.final,2),c.ecThreshold);
+  $('sM').style.left='calc('+Math.min(100,ec/8*100)+'% - 2px)';
+  // 4
+  $('o4').textContent=t('o4',a.recommended.intervalDays);
+  $('o4s').textContent=t('o4s',f(a.recommended.grossMm,0),f(a.recommended.grossMm*ar,0),f(a.lr*100,0));
+  var ft=$('freq');ft.innerHTML='';var hr=document.createElement('tr');
+  S[lang].th.forEach(function(x){var e=document.createElement('th');e.textContent=x;hr.appendChild(e);});ft.appendChild(hr);
+  a.freqTable.forEach(function(r){var tr=document.createElement('tr');
+    [f(r.ecw,0),r.intervalDays,f(r.lr*100,0)+'%',f(r.grossMm,0)].forEach(function(x){var td=document.createElement('td');td.textContent=x;tr.appendChild(td);});ft.appendChild(tr);});
+  // 5
+  if(a.leachRequired){$('o5').textContent=t('yes5');
+    $('o5s').textContent=a.flushMm?t('o5a',a.flushMm,f(a.flushMm*ar,0),f(a.flushTarget,1)):t('o5b',f(ecw,1));}
+  else{$('o5').textContent=t('no5');$('o5s').textContent=t('o5c',f(a.lr*100,0));}
+  // what-if
+  var st0=Twin.initState(th,ec,c),mine=Twin.simulate(st0,days,fac,a.usualMm,ecw,c),b=a.base;
+  $('w1').textContent=f(b.final,2);$('w2').textContent=f(mine.final,2);
+  chart(b,mine,c.ecThreshold);
+  $('wnote').textContent=t('wS',f(mine.final,2),f(mine.minTheta*100,1),f(mine.yieldLossPct,1))+'. '+(mine.minTheta<m.thetaTrigger?t('dry'):t('wet'));
+}
+
+/* ---------- events ---------- */
+['sT','sE','sW','sF','usual','area','kc','et0o'].forEach(function(id){$(id).addEventListener('input',render);});
+$('lEn').onclick=function(){lang='en';try{localStorage.setItem(LK,lang);}catch(e){}render();};
+$('lAr').onclick=function(){lang='ar';try{localStorage.setItem(LK,lang);}catch(e){}render();};
+$('wBtn').onclick=fetchWeather;
+$('addBtn').onclick=function(){
+  var th=num('sT',NaN),ec=num('sE',NaN);
+  if(!isFinite(th)||!isFinite(ec)){$('msg').textContent=t('bad');return;}
+  readings.push({date:$('rDate').value||today(),theta:th/100,ece:ec,note:$('rNote').value});
+  readings.sort(function(a,b){return a.date<b.date?-1:1;});save();$('rNote').value='';$('msg').textContent=t('saved');render();
+};
+$('demoBtn').onclick=function(){
+  var th=[10.2,9.6,9.1,8.8,8.4],ec=[2.8,2.95,3.1,3.2,3.35],now=new Date();
+  readings=th.map(function(v,i){return {date:new Date(now.getTime()-(4-i)*864e5).toISOString().slice(0,10),theta:v/100,ece:ec[i],note:'DEMO data'};});
+  save();$('sT').value=8.4;$('sE').value=3.35;render();
+};
+$('clearBtn').onclick=function(){readings=[];save();render();};
+$('csvBtn').onclick=function(){
+  var csv='date,moisture_pct,ece_dSm,note\n'+readings.map(function(r){return [r.date,f(r.theta*100,1),f(r.ece,2),'"'+(r.note||'').replace(/"/g,'""')+'"'].join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='readings.csv';a.click();
+};
+$('waterBtn').onclick=function(){
+  if(!lastA)return;var a=lastA,c=a.cfg,ecw=num('sW',3);
+  var mm=a.leachRequired&&a.flushMm?a.flushMm:Math.round(a.recommended.grossMm);
+  var r=Twin.step(Twin.initState(num('sT',9.5)/100,num('sE',3),c),mm,0,0,ecw,c);
+  $('sT').value=f(r.W/(c.zrM*10),1);$('sE').value=f(Twin.eceOf({W:r.W,S:r.S},c),2);
+  splash();render();$('msg').textContent=t('done',mm,f(mm*c.areaPerTreeM2,0));
+};
+
+buildScene();$('rDate').value=today();
+weather={days:typical(),src:'wTyp'};render();fetchWeather();
+})();
+</script>
+</body>
+</html>
